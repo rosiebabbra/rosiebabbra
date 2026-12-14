@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
+import { trackEvent } from "../analytics";
 
 const images = require.context("../../public/img/portfolio", true);
 // Small versions for the grid, made by "yarn thumbs"
@@ -22,7 +23,9 @@ const toPhoto = (key) => {
   const thumbKey = `${key}.jpg`;
   // A photo without a thumbnail yet still shows, using the full file
   const thumb = thumbs.keys().includes(thumbKey) ? toUrl(thumbs, thumbKey) : full;
-  return { full, thumb };
+  // The file name, so reports show which photo was viewed
+  const name = key.replace("./", "");
+  return { full, thumb, name };
 };
 const featuredImages = FEATURED.filter((key) => images.keys().includes(key)).map(toPhoto);
 const otherImages = images.keys().filter((key) => !FEATURED.includes(key)).map(toPhoto);
@@ -72,6 +75,12 @@ export const Gallery = () => {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, showPhoto]);
+
+  // Counts every photo seen large, whether clicked, swiped or stepped to
+  useEffect(() => {
+    if (openIndex === null) return;
+    trackEvent("photo_view", { photo_name: photos[openIndex].name });
+  }, [openIndex, photos]);
 
   // Preload the photos on either side to reduce flicker
   useEffect(() => {

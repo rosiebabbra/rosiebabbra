@@ -259,6 +259,78 @@ header .intro-text {
   text-decoration: none;
 }
 
+.cookie-banner {
+  position: fixed;
+  z-index: 1040;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px 32px;
+  padding: 16px 20px;
+  background: #fff;
+  border-top: 1px solid #000;
+}
+
+.cookie-banner p {
+  max-width: 680px;
+  margin: 0;
+  color: #000;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cookie-banner-buttons {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+/* Both choices look the same on purpose: declining must be as easy as accepting */
+.cookie-banner button {
+  flex: 1;
+  min-width: 104px;
+  padding: 10px 16px;
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cookie-banner button:hover {
+  background: #000;
+  color: #fff;
+}
+
+.cookie-banner a {
+  color: #000;
+  text-decoration: underline;
+}
+
+.cookie-settings {
+  margin: 0 16px 50px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #000;
+  font-size: 12px;
+  text-decoration: underline;
+}
+
+.cookie-settings:hover {
+  color: var(--brand-red);
+}
+
+@media (max-width: 767px) {
+  .cookie-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 .form-group {
   margin-bottom: 15px;
 }
