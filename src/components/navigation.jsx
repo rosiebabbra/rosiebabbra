@@ -26,11 +26,11 @@ export const Navigation = (props) => {
           id='bs-example-navbar-collapse-1'
         >
           <ul className='nav navbar-nav navbar-right'>
-            <li>
+            {/* <li>
               <a href='#about' className='page-scroll'>
                 ABOUT
               </a>
-            </li>
+            </li> */}
             <li>
               <a href='#gallery' className='page-scroll'>
                 GALLERY

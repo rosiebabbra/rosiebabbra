@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Navigation } from "./components/navigation";
-import { About } from "./components/about";
+// import { About } from "./components/about";
 import { Gallery } from "./components/gallery";
 import { Booking } from "./components/booking";
 import { Contact } from "./components/contact";
@@ -23,7 +23,7 @@ const App = () => {
     <div>
       <Navigation />
       <Gallery data={landingPageData.Gallery} />
-      <About data={landingPageData.About} />
+      {/* <About data={landingPageData.About} /> */}
       {/* <Booking data={landingPageData.Booking} /> */}
       <Contact data={landingPageData.Contact} />
       <footer className="bg-gray-800 text-white py-6">
