@@ -38,6 +38,7 @@
         "start": "react-scripts start",
         "build": "react-scripts build",
         "lint": "react-scripts lint",
+        "thumbs": "bash scripts/make-thumbs.sh",
         "test": "react-scripts test",
         "eject": "react-scripts eject"
     },

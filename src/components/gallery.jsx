@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FiChevronLeft, FiChevronRight, FiPause, FiPlay } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
 
 const images = require.context("../../public/img/portfolio", true);
+// Small versions for the grid, made by "yarn thumbs"
+const thumbs = require.context("../thumbs", true, /\.jpg$/);
 
-// These open the slideshow, in this order. Every other photo follows, shuffled.
+// These come first, in this order. Every other photo follows, shuffled.
 const FEATURED = [
   "./IMG_1856.jpg",
   "./IMG_4627.jpg",
@@ -11,15 +13,20 @@ const FEATURED = [
   "./B55709A7-FA62-429B-A2BD-67D17E5B8DEC.jpg",
 ];
 
-const toUrl = (key) => {
-  const importedImage = images(key);
+const toUrl = (context, key) => {
+  const importedImage = context(key);
   return importedImage.default ? importedImage.default : importedImage;
 };
-const featuredImages = FEATURED.filter((key) => images.keys().includes(key)).map(toUrl);
-const otherImages = images.keys().filter((key) => !FEATURED.includes(key)).map(toUrl);
+const toPhoto = (key) => {
+  const full = toUrl(images, key);
+  const thumbKey = `${key}.jpg`;
+  // A photo without a thumbnail yet still shows, using the full file
+  const thumb = thumbs.keys().includes(thumbKey) ? toUrl(thumbs, thumbKey) : full;
+  return { full, thumb };
+};
+const featuredImages = FEATURED.filter((key) => images.keys().includes(key)).map(toPhoto);
+const otherImages = images.keys().filter((key) => !FEATURED.includes(key)).map(toPhoto);
 
-const DISPLAY_MS = 3000;
-const FADE_OUT_MS = 400;
 const MIN_SWIPE_PX = 40;
 
 function shuffle(array) {
@@ -32,43 +39,49 @@ function shuffle(array) {
 }
 
 export const Gallery = () => {
-  const orderedImageList = useMemo(
-    () => [...featuredImages, ...shuffle(otherImages)],
-    []
-  );
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const photos = useMemo(() => [...featuredImages, ...shuffle(otherImages)], []);
+  // Which photo is open large over the page, or null when none is
+  const [openIndex, setOpenIndex] = useState(null);
+  const dialogRef = useRef(null);
   const touchStartRef = useRef(null);
 
-  const count = orderedImageList.length;
+  const count = photos.length;
+  const isOpen = openIndex !== null;
 
   // step is 1 for the next photo, -1 for the previous one
   const showPhoto = useCallback(
-    (step) => {
-      setCurrentIndex((prev) => (prev + step + count) % count);
-      setIsTransitioning(false);
-    },
+    (step) => setOpenIndex((prev) => (prev + step + count) % count),
     [count]
   );
 
-  const togglePlaying = () => {
-    setIsPlaying((prev) => !prev);
-    setIsTransitioning(false);
-  };
+  // Closing the dialog (button, Escape or outside click) clears openIndex through onClose
+  const close = () => dialogRef.current.close();
 
-  // Left and right arrow keys, except while someone is filling in the form
   useEffect(() => {
+    if (!isOpen) return;
+
+    dialogRef.current.showModal();
+    // Start on the viewer itself, so no button is outlined until Tab is pressed
+    dialogRef.current.focus();
+
     const handleKeyDown = (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      if (e.target.closest?.("input, textarea, select")) return;
       if (e.key === "ArrowRight") showPhoto(1);
       if (e.key === "ArrowLeft") showPhoto(-1);
     };
-
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [showPhoto]);
+  }, [isOpen, showPhoto]);
+
+  // Preload the photos on either side to reduce flicker
+  useEffect(() => {
+    if (openIndex === null) return;
+
+    [1, -1].forEach((step) => {
+      const img = new Image();
+      img.src = photos[(openIndex + step + count) % count].full;
+    });
+  }, [openIndex, photos, count]);
 
   const handleTouchStart = (e) => {
     // Ignore pinch-zoom and other multi-finger gestures
@@ -85,74 +98,56 @@ export const Gallery = () => {
 
     const dx = e.changedTouches[0].clientX - start.x;
     const dy = e.changedTouches[0].clientY - start.y;
-    // Mostly vertical movement is scrolling, not a swipe
     if (Math.abs(dx) < MIN_SWIPE_PX || Math.abs(dx) < Math.abs(dy)) return;
     showPhoto(dx < 0 ? 1 : -1);
   };
 
-  // Auto-advance. Restarts whenever the photo changes, so a photo picked with
-  // the buttons also gets its full display time.
-  useEffect(() => {
-    if (!isPlaying || count < 2) return;
-
-    const fadeTimeout = window.setTimeout(
-      () => setIsTransitioning(true),
-      DISPLAY_MS
-    );
-    const nextTimeout = window.setTimeout(() => {
-      setCurrentIndex((prev) => (prev + 1) % count);
-      setIsTransitioning(false);
-    }, DISPLAY_MS + FADE_OUT_MS);
-
-    return () => {
-      window.clearTimeout(fadeTimeout);
-      window.clearTimeout(nextTimeout);
-    };
-  }, [currentIndex, isPlaying, count]);
-
-  // Preload the photos on either side to reduce flicker
-  useEffect(() => {
-    if (!count) return;
-
-    [1, -1].forEach((step) => {
-      const img = new Image();
-      img.src = orderedImageList[(currentIndex + step + count) % count];
-    });
-  }, [currentIndex, orderedImageList, count]);
-
   if (!count) return null;
 
   return (
-    <div id="gallery" className="image-gallery">
-      <div
-        className="image-container"
+    <div id="gallery" className="container">
+      <div className="photo-grid">
+        {photos.map((photo, index) => (
+          <button
+            key={photo.full}
+            type="button"
+            aria-label={`Open photo ${index + 1}`}
+            onClick={() => setOpenIndex(index)}
+          >
+            <img src={photo.thumb} alt="" loading="lazy" />
+          </button>
+        ))}
+      </div>
+
+      <dialog
+        ref={dialogRef}
+        className="lightbox"
+        tabIndex={-1}
+        aria-label="Photo viewer"
+        onClose={() => setOpenIndex(null)}
+        onClick={(e) => e.target === e.currentTarget && close()}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={() => (touchStartRef.current = null)}
       >
-        <img
-          key={currentIndex}
-          src={orderedImageList[currentIndex]}
-          alt={`Slide ${currentIndex + 1}`}
-          className={`image ${isTransitioning ? "fade-out" : "fade-in"}`}
-          draggable={false}
-        />
-      </div>
-      <div className="gallery-controls">
-        <button type="button" aria-label="Previous photo" onClick={() => showPhoto(-1)}>
+        {isOpen && (
+          <img
+            key={openIndex}
+            src={photos[openIndex].full}
+            alt={`Makeup by Rosie Babbra, ${openIndex + 1} of ${count}`}
+            draggable={false}
+          />
+        )}
+        <button type="button" className="lightbox-close" aria-label="Close" onClick={close}>
+          <FiX aria-hidden="true" />
+        </button>
+        <button type="button" className="lightbox-prev" aria-label="Previous photo" onClick={() => showPhoto(-1)}>
           <FiChevronLeft aria-hidden="true" />
         </button>
-        <button
-          type="button"
-          aria-label={isPlaying ? "Pause slideshow" : "Play slideshow"}
-          onClick={togglePlaying}
-        >
-          {isPlaying ? <FiPause aria-hidden="true" /> : <FiPlay aria-hidden="true" />}
-        </button>
-        <button type="button" aria-label="Next photo" onClick={() => showPhoto(1)}>
+        <button type="button" className="lightbox-next" aria-label="Next photo" onClick={() => showPhoto(1)}>
           <FiChevronRight aria-hidden="true" />
         </button>
-      </div>
+      </dialog>
     </div>
   );
 };

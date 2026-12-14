@@ -1,7 +1,12 @@
 {
   "Header": {
     "title": "",
-    "paragraph": ""
+    "paragraph": "",
+    "tagline": [
+      "Makeup Artist",
+      "Fashion · Editorial · Film & TV",
+      "Paris-based · Available worldwide"
+    ]
   },
   "About": {
     "paragraphOne": "Rosie is a professional makeup artist working at the intersection of precision, restraint, and modern beauty. Her practice is rooted in enhancing natural features through considered, intentional application.",
@@ -49,7 +54,7 @@
   ],
   "Contact": {
     "phone": "+1 636 542 1747",
-    "email": "booking@rosiebabbra.com",
+    "email": "rosiebabbra@gmail.com",
     "instagram": "https://www.instagram.com/rovferrari/?hl=en",
     "youtube": "https://www.youtube.com/channel/UCgFtqUtSMRSDIciAysMJAXg",
     "styleseat": "https://www.styleseat.com/makeupbyrosie",

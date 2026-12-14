@@ -1,6 +1,23 @@
-export const Navigation = (props) => {
+import { useEffect, useState } from 'react';
+
+export const Navigation = () => {
+  // The small name in the menu only shows once the big one has scrolled away
+  const [showName, setShowName] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowName(!entry.isIntersecting),
+      { rootMargin: '-40px 0px 0px 0px' }
+    );
+    observer.observe(document.getElementById('site-name'));
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <nav id='menu' className='navbar navbar-default navbar-fixed-top'>
+    <nav
+      id='menu'
+      className={`navbar navbar-default navbar-fixed-top ${showName ? 'show-name' : ''}`}
+    >
       <div className='container'>
         <div className='navbar-header'>
           <button
@@ -18,7 +35,6 @@ export const Navigation = (props) => {
           <a className='navbar-brand page-scroll' href='#page-top'>
             Rosie Babbra
           </a>{' '}
-          <p></p>
         </div>
 
         <div
