@@ -524,10 +524,70 @@ body:has(.lightbox[open]) {
   overflow: hidden;
 }
 
+/* The photo with its credits floating to the right, bottom-aligned */
+.lightbox-content {
+  display: flex;
+  align-items: flex-end;
+  gap: 40px;
+}
+
 .lightbox img {
-  max-width: calc(100% - 160px);
-  max-height: calc(100% - 48px);
+  max-width: calc(100vw - 160px - 280px);
+  max-height: calc(100vh - 48px);
   animation: fadeIn 0.3s;
+}
+
+.lightbox-credits {
+  flex: 0 0 200px;
+  padding-bottom: 4px;
+  animation: fadeIn 0.3s;
+}
+
+.lightbox-credits p {
+  margin: 0;
+}
+
+.lightbox-credits .credit {
+  margin-bottom: 14px;
+}
+
+.lightbox-credits .credit-role {
+  display: block;
+  margin-bottom: 2px;
+  color: #e2050d;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.lightbox-credits .credit-name {
+  display: block;
+  color: #000;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.lightbox-credits .credit-title {
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #000;
+  color: #000;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.lightbox-credits a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid #ccc;
+}
+
+.lightbox-credits a:hover {
+  border-bottom-color: #e2050d;
 }
 
 .lightbox button {
@@ -573,9 +633,36 @@ body:has(.lightbox[open]) {
     gap: 8px;
   }
 
+  /* On a phone the credits sit under the photo, above the arrows */
+  .lightbox-content {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    max-height: calc(100% - 72px);
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+
   .lightbox img {
     max-width: 100%;
-    max-height: calc(100% - 144px);
+    max-height: calc(100vh - 250px);
+  }
+
+  .lightbox-credits {
+    flex: none;
+    width: 100%;
+    padding-bottom: 0;
+    text-align: center;
+  }
+
+  .lightbox-credits .credit {
+    display: inline-block;
+    margin: 0 8px 6px;
+  }
+
+  .lightbox-credits .credit-title {
+    margin-bottom: 8px;
+    padding-bottom: 8px;
   }
 
   .lightbox .lightbox-prev,

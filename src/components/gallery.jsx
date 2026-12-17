@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
 import { trackEvent } from "../analytics";
+import credits from "../data/credits.json";
 
 const images = require.context("../../public/img/portfolio", true);
 // Small versions for the grid, made by "yarn thumbs"
@@ -25,12 +26,27 @@ const toPhoto = (key) => {
   const thumb = thumbs.keys().includes(thumbKey) ? toUrl(thumbs, thumbKey) : full;
   // The file name, so reports show which photo was viewed
   const name = key.replace("./", "");
-  return { full, thumb, name };
+  // Photo credits from src/data/credits.json, or null when none are listed yet
+  return { full, thumb, name, credits: credits[name] || null };
 };
 const featuredImages = FEATURED.filter((key) => images.keys().includes(key)).map(toPhoto);
 const otherImages = images.keys().filter((key) => !FEATURED.includes(key)).map(toPhoto);
 
 const MIN_SWIPE_PX = 40;
+
+// Turns "@handle" in a credit line into a link to that Instagram profile
+const HANDLE = /(@[\w.]+)/;
+const withLinks = (line) =>
+  // Splitting on a capture group puts every handle at an odd position
+  line.split(HANDLE).map((part, i) =>
+    i % 2 === 1 ? (
+      <a key={i} href={`https://www.instagram.com/${part.slice(1)}/`} target="_blank" rel="noopener noreferrer">
+        {part}
+      </a>
+    ) : (
+      part
+    )
+  );
 
 function shuffle(array) {
   const a = [...array];
@@ -140,12 +156,29 @@ export const Gallery = () => {
         onTouchCancel={() => (touchStartRef.current = null)}
       >
         {isOpen && (
-          <img
-            key={openIndex}
-            src={photos[openIndex].full}
-            alt={`Makeup by Rosie Babbra, ${openIndex + 1} of ${count}`}
-            draggable={false}
-          />
+          <div className="lightbox-content" key={openIndex}>
+            <img
+              src={photos[openIndex].full}
+              alt={`Makeup by Rosie Babbra, ${openIndex + 1} of ${count}`}
+              draggable={false}
+            />
+            {photos[openIndex].credits && (
+              <aside className="lightbox-credits" aria-label="Photo credits">
+                {photos[openIndex].credits.map((line) => {
+                  // "Role: names" lines get a label, other lines (a film or magazine) are a title
+                  const match = line.match(/^([^:]+):\s*(.*)$/);
+                  return match ? (
+                    <p key={line} className="credit">
+                      <span className="credit-role">{match[1]}</span>
+                      <span className="credit-name">{withLinks(match[2])}</span>
+                    </p>
+                  ) : (
+                    <p key={line} className="credit-title">{line}</p>
+                  );
+                })}
+              </aside>
+            )}
+          </div>
         )}
         <button type="button" className="lightbox-close" aria-label="Close" onClick={close}>
           <FiX aria-hidden="true" />
